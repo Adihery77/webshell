@@ -1,45 +1,1643 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <!--
-        viewport-fit=cover is required for edge-to-edge display.
-        If you're not using WindowCompat.setDecorFitsSystemWindows(window, false)
-        in MainActivity, you can remove viewport-fit=cover.
-    -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>WebShell App</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoonBothery Futures Pro — Direct Binance Real-Time Terminal</title>
+  <style>
+    :root {
+      --bg: #070a0f;
+      --panel: #0e141f;
+      --panel-2: #141c2b;
+      --line: #223047;
+      --text: #edf2fa;
+      --muted: #8695b0;
+      --green: #0ecb81;
+      --green-bg: rgba(14, 203, 129, 0.14);
+      --green-bd: rgba(14, 203, 129, 0.38);
+      --red: #f6465d;
+      --red-bg: rgba(246, 70, 93, 0.14);
+      --red-bd: rgba(246, 70, 93, 0.38);
+      --gold: #f0b90b;
+      --gold-bg: rgba(240, 185, 11, 0.15);
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.14);
+      --blue-bd: rgba(56, 189, 248, 0.38);
+      --r: 12px;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 85% 0%, rgba(56, 189, 248, 0.08), transparent 42%), var(--bg);
+      color: var(--text);
+      padding: 10px;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .app { max-width: 1440px; margin: 0 auto; }
+    .brand-accent { color: var(--gold); display: inline !important; font-size: inherit !important; }
+    .terminal-nav {
+      display:flex; align-items:center; gap:22px; flex-wrap:wrap;
+      background:#0e141f; border:1px solid var(--line); border-radius:10px;
+      padding:10px 14px; margin:0 0 9px;
+    }
+    .terminal-nav a { color:#b8c4d8; text-decoration:none; font-weight:700; font-size:.76rem; }
+    .terminal-nav a:hover { color:var(--gold); }
+    .nav-spacer { flex:1; }
+    .exchange-label { color:#aebbd0; font-size:.67rem; letter-spacing:.5px; font-weight:800; }
+    .exchange-label i { display:inline-block; width:7px; height:7px; margin-right:6px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); }
+    .safety-strip {
+      border:1px solid rgba(240,185,11,.28); background:rgba(240,185,11,.07);
+      color:#d6c99f; border-radius:8px; padding:9px 12px; margin-bottom:10px;
+      font-size:.7rem; line-height:1.5;
+    }
+    .safety-strip strong { color:var(--gold); }
+    .panel { box-shadow:0 5px 18px rgba(0,0,0,.13); }
+    .panel-title { letter-spacing:.1px; }
+    button { transition:filter .15s ease, transform .15s ease; }
+    button:active { transform:translateY(1px); }
+    @media (max-width:600px) {
+      body { padding:6px; }
+      .terminal-nav { gap:14px; padding:10px; }
+      .exchange-label { width:100%; }
+      .safety-strip { font-size:.67rem; }
+      .topbar { padding:10px; }
+    }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
+      padding: 10px 14px; margin-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .radar {
+      width: 11px; height: 11px; border-radius: 50%;
+      background: var(--green); box-shadow: 0 0 12px var(--green);
+    }
+    .brand h1 { margin: 0; font-size: 0.98rem; font-weight: 800; letter-spacing: 0.2px; }
+    .brand span { display: block; color: var(--muted); font-size: 0.7rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      padding: 4px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
+      background: var(--panel-2); border: 1px solid var(--line); color: var(--muted);
+    }
+    .badge.ok { color: var(--green); background: var(--green-bg); border-color: var(--green-bd); }
+    .badge.warn { color: var(--gold); background: var(--gold-bg); border-color: rgba(240,185,11,0.4); }
+    .badge.info { color: var(--blue); background: var(--blue-bg); border-color: var(--blue-bd); }
+    .badge.bad { color: var(--red); background: var(--red-bg); border-color: var(--red-bd); }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 10px;
+    }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 11px 13px;
+    }
+    .kpi.demo { border-top: 3px solid var(--blue); }
+    .kpi.pos-b { border-top: 3px solid var(--green); }
+    .kpi.target-b { border-top: 3px solid var(--gold); }
+    .kpi-lbl { font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-weight: 700; letter-spacing: 0.4px; }
+    .kpi-val { font-size: 1rem; font-weight: 800; margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .kpi-sub { font-size: 0.71rem; color: var(--muted); margin-top: 3px; }
+    .kpi-btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+    .term-grid {
+      display: grid; grid-template-columns: 1.55fr 1fr; gap: 10px; margin-bottom: 10px;
+    }
+    @media (max-width: 920px) { .term-grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; margin-bottom: 10px;
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .panel-title { margin: 0; font-size: 0.86rem; font-weight: 700; }
+    .panel-sub { font-size: 0.7rem; color: var(--muted); }
+
+    canvas#priceChart {
+      width: 100%; height: 215px; display: block;
+      background: #090e17; border: 1px solid var(--line); border-radius: 9px;
+    }
+    .ob-bar-wrap { margin-top: 8px; }
+    .ob-labels { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
+    .ob-track { height: 8px; background: var(--red-bg); border-radius: 999px; overflow: hidden; display: flex; }
+    .ob-bid { background: var(--green); height: 100%; transition: width 0.25s ease; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .row-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.69rem; color: var(--muted); }
+    input, select {
+      background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+      padding: 8px 9px; border-radius: 8px; font-size: 0.8rem; outline: none; width: 100%;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+
+    button {
+      background: var(--gold); color: #070a0f; border: none; border-radius: 8px;
+      padding: 8px 11px; font-weight: 700; font-size: 0.78rem; cursor: pointer;
+    }
+    button:hover { filter: brightness(1.06); }
+    button.ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); font-weight: 600; }
+    button.ok { background: var(--green); color: #070a0f; }
+    button.bad { background: var(--red); color: #fff; }
+    button.info { background: var(--blue); color: #070a0f; }
+    button.sm { padding: 5px 8px; font-size: 0.72rem; }
+
+    .auto-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px;
+      padding: 9px 11px; margin-bottom: 8px;
+    }
+    .auto-box strong { display: block; font-size: 0.8rem; }
+    .auto-box span { font-size: 0.69rem; color: var(--muted); }
+    .tgl { min-width: 96px; }
+    .tgl.on { background: var(--green); color: #070a0f; }
+    .tgl.off { background: var(--panel); color: var(--muted); border: 1px solid var(--line); }
+
+    .tag { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 5px; font-size: 0.68rem; font-weight: 700; }
+    .tag.long { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
+    .tag.short { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+    .tag.tf { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd); margin-left: 4px; }
+    .tag.spike { background: var(--gold-bg); color: var(--gold); margin-left: 4px; }
+    .pos { color: var(--green); font-weight: 700; }
+    .neg { color: var(--red); font-weight: 700; }
+
+    .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+    th, td { padding: 8px 7px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { background: var(--panel-2); color: var(--muted); font-size: 0.7rem; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    .sub { display: block; font-size: 0.68rem; color: var(--muted); }
+
+    .log {
+      background: #090e17; border: 1px solid var(--line); border-radius: 9px;
+      padding: 9px; max-height: 150px; overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.71rem;
+    }
+    .note { font-size: 0.7rem; color: var(--muted); margin-top: 7px; }
+  </style>
 </head>
 <body>
+<div class="app">
 
-    <div id="app">
-        <header class="app-header">
-            <h1>WebShell</h1>
-            <p class="subtitle">Your web app is running.</p>
-        </header>
+  <div class="topbar">
+    <div class="brand">
+      <div class="radar"></div>
+      <div>
+        <h1>MoonBothery <span class="brand-accent">Futures Pro</span></h1>
+        <span>Direct Real-Time Binance USDⓈ-M Futures Terminal (WebSocket + REST API Key/Secret)</span>
+      </div>
+    </div>
+    <div class="badges">
+      <span id="scanBadge" class="badge">Scanner: Idle</span>
+      <span id="wsBadge" class="badge">WS: Idle</span>
+      <span id="autoBadge" class="badge">Auto Loop: OFF</span>
+      <span id="bgBadge" class="badge info">State: Foreground</span>
+      <span id="demoBadge" class="badge info">Demo: 100.00 USDT</span>
+      <span id="apiBadge" class="badge">API: Belum Login</span>
+    </div>
+  </div>
 
-        <main class="app-main">
-            <div class="card">
-                <h2>Bridge Status</h2>
-                <p id="bridge-status">Checking...</p>
-            </div>
+  <nav class="terminal-nav" aria-label="Navigasi terminal">
+    <a href="#market-panel">Market</a>
+    <a href="#scanner-panel">Scanner</a>
+    <a href="#api-panel">Login API Key</a>
+    <a href="#history-panel">Riwayat</a>
+    <span class="nav-spacer"></span>
+    <span class="exchange-label"><i></i> BINANCE FUTURES REAL-TIME</span>
+  </nav>
+  <div class="safety-strip">
+    <strong>REAL-TIME BINANCE DIRECT:</strong> Semua harga, orderbook, candlestick, dan log aktivitas ditarik langsung dari pasar <strong>Binance USDⓈ-M Futures</strong> secara real-time (tanpa simulasi harga buatan).
+    Mode <strong>DEMO (100 USDT)</strong> tetap menggunakan harga & eksekusi real-time Binance. Untuk trading otomatis <strong>LIVE</strong>, login menggunakan API Key & API Secret (izin <em>Enable Futures</em> saja, jangan aktifkan Withdraw).
+  </div>
 
-            <div class="card">
-                <h2>Device Info</h2>
-                <pre id="device-info">Loading...</pre>
-            </div>
-
-            <div class="actions">
-                <button id="btn-toast">Show Toast</button>
-                <button id="btn-vibrate">Vibrate</button>
-                <button id="btn-share">Share</button>
-            </div>
-        </main>
+  <div class="kpi-grid">
+    <div class="kpi demo">
+      <div class="kpi-lbl">Saldo Demo (Real-Time Market)</div>
+      <div class="kpi-val" id="demoBalVal">100.00 USDT</div>
+      <div class="kpi-sub" id="demoBalSub">Margin Terpakai: 0.00 • Ekuitas: 100.00 USDT</div>
+      <div class="kpi-btn-row">
+        <button class="info sm" onclick="useDemo100Usdt()">Pakai Demo 100 USDT</button>
+        <button class="ghost sm" onclick="resetDemo100Usdt()">Reset 100 USDT</button>
+      </div>
     </div>
 
-    <!-- Always load bridge.js before your app scripts -->
-    <script src="bridge.js"></script>
-    <script src="app.js"></script>
+    <div class="kpi pos-b">
+      <div class="kpi-lbl">Posisi Aktif Saat Ini</div>
+      <div class="kpi-val" id="posTitle">Tidak Ada Posisi</div>
+      <div class="kpi-sub" id="posSub">Menunggu sinyal konfluensi real-time Binance...</div>
+    </div>
+
+    <div class="kpi target-b">
+      <div class="kpi-lbl">Target Eksekusi Berikutnya</div>
+      <div class="kpi-val" id="nextTitle">Memindai...</div>
+      <div class="kpi-sub" id="nextSub">Confluence Score + EMA/RSI + Orderbook Guard</div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-lbl">Statistik Sesi (Win Rate & PnL)</div>
+      <div class="kpi-val" id="statsVal">0W / 0L (0%)</div>
+      <div class="kpi-sub" id="statsSub">Total Net PnL: +0.0000 USDT • Trade: 0</div>
+    </div>
+  </div>
+
+  <div class="term-grid">
+    <div class="panel" id="market-panel">
+      <div class="panel-head">
+        <h2 class="panel-title" id="chartTitle">Live Scalping Chart — Menunggu Pair Binance</h2>
+        <span class="panel-sub" id="chartMeta">Entry / TP / SL / Breakeven Lock Overlay</span>
+      </div>
+      <canvas id="priceChart" width="760" height="215"></canvas>
+      <div class="ob-bar-wrap">
+        <div class="ob-labels">
+          <span id="obBidLabel" class="pos">Bid Pressure: 50%</span>
+          <span id="obSpreadLabel">Spread: -</span>
+          <span id="obAskLabel" class="neg">Ask Pressure: 50%</span>
+        </div>
+        <div class="ob-track">
+          <div id="obBidBar" class="ob-bid" style="width:50%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Auto Open, Auto Close, Compound & Guard</h2>
+        <span class="panel-sub">Real-Time Binance + Net Profit After Fee</span>
+      </div>
+
+      <div class="row-2" style="margin-bottom:8px;">
+        <div class="field">
+          <label>Mode Eksekusi</label>
+          <select id="execModeInput" onchange="onExecModeChange()">
+            <option value="DEMO" selected>DEMO 100 USDT (Harga Real-Time Binance)</option>
+            <option value="LIVE">LIVE (Order Real API Key Binance)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Sumber Data Pasar</label>
+          <select id="routeModeInput" onchange="activeDirectBase = this.value">
+            <option value="https://fapi.binance.com" selected>Binance Direct (fapi.binance.com)</option>
+            <option value="https://fapi1.binance.com">Binance Mirror 1 (fapi1.binance.com)</option>
+            <option value="https://fapi2.binance.com">Binance Mirror 2 (fapi2.binance.com)</option>
+          </select>
+        </div>
+      </div>
+      <div class="auto-box">
+        <div>
+          <strong>Auto Open & Auto Close Continue</strong>
+          <span>Buka sinyal lolos konfluensi, lock BE & tutup saat Net ROE tercapai</span>
+        </div>
+        <button id="autoLoopBtn" class="tgl off" onclick="toggleAutoLoop()">DISABLE</button>
+      </div>
+
+      <div class="auto-box" style="margin-bottom:8px;">
+        <div>
+          <strong>Auto-Compound Margin</strong>
+          <span>Tambah margin otomatis dari sebagian Net Profit bersih (setelah fee)</span>
+        </div>
+        <button id="compoundBtn" class="tgl on" onclick="toggleCompound()">ENABLE</button>
+      </div>
+
+      <div class="row-4">
+        <div class="field">
+          <label>Leverage</label>
+          <select id="leverageInput" onchange="recalculateAndRender()">
+            <option value="3">3x</option>
+            <option value="5" selected>5x</option>
+            <option value="10">10x</option>
+            <option value="15">15x</option>
+            <option value="20">20x</option>
+            <option value="25">25x</option>
+            <option value="50">50x</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Margin (USDT)</label>
+          <input type="number" id="marginUsdtInput" value="15" min="5" step="0.5" onchange="persistState()" />
+        </div>
+        <div class="field">
+          <label>Compound Share (%)</label>
+          <input type="number" id="compoundShareInput" value="40" min="0" max="100" step="5" />
+        </div>
+        <div class="field">
+          <label>Max Margin (USDT)</label>
+          <input type="number" id="maxMarginInput" value="45" min="5" step="5" />
+        </div>
+      </div>
+
+      <div class="row-4" style="margin-top:8px;">
+        <div class="field">
+          <label>Target Net ROE (%)</label>
+          <input type="number" id="targetNetProfitPctInput" value="0.85" min="0.1" step="0.05" />
+        </div>
+        <div class="field">
+          <label>Stop Loss Net ROE (%)</label>
+          <input type="number" id="stopLossPctInput" value="-0.65" step="0.05" />
+        </div>
+        <div class="field">
+          <label>Min Skor Konfluensi</label>
+          <input type="number" id="minConfluenceInput" value="65" min="0" max="100" step="1" onchange="recalculateAndRender()" />
+        </div>
+        <div class="field">
+          <label>Max Trade / Sesi</label>
+          <input type="number" id="maxTradesInput" value="25" min="1" max="500" step="1" />
+        </div>
+      </div>
+
+      <div class="row-4" style="margin-top:8px;">
+        <div class="field">
+          <label>BE Trigger (% ROE)</label>
+          <input type="number" id="beTriggerInput" value="0.45" min="0" step="0.05" />
+        </div>
+        <div class="field">
+          <label>BE Lock (% ROE)</label>
+          <input type="number" id="beLockInput" value="0.15" min="0" step="0.05" />
+        </div>
+        <div class="field">
+          <label>Min Vol Spike (x)</label>
+          <input type="number" id="minSpikeInput" value="1.25" min="1" step="0.05" onchange="recalculateAndRender()" />
+        </div>
+        <div class="field">
+          <label>Daily Loss Limit (USDT)</label>
+          <input type="number" id="dailyLossLimitInput" value="-10.00" step="1" onchange="checkDailyLossLimit(true)" />
+        </div>
+      </div>
+
+      <div class="row-2" style="margin-top:8px;">
+        <div class="field">
+          <label>Cooldown Antar Posisi (Detik)</label>
+          <input type="number" id="cooldownSecInput" value="4" min="0" max="120" step="1" />
+        </div>
+        <div class="field">
+          <label>Max Spread (%)</label>
+          <input type="number" id="maxSpreadPctInput" value="0.08" min="0.005" max="1" step="0.005" onchange="recalculateAndRender()" />
+        </div>
+      </div>
+
+      <div style="display:flex; gap:7px; flex-wrap:wrap; margin-top:10px;">
+        <button id="scanBtn" onclick="toggleScan()">Mulai Scan Futures</button>
+        <button class="ghost" onclick="manualCloseActivePosition()">Close Posisi Aktif</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="term-grid">
+    <div class="panel" id="scanner-panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Scanner Futures (EMA + RSI-7 + Orderbook Confluence)</h2>
+        <span class="panel-sub" id="scanStats">Pair: - • Update: -</span>
+      </div>
+      <div class="row-4">
+        <div class="field">
+          <label>Timeframe Scalping</label>
+          <select id="timeframeModeInput" onchange="onTfChange()">
+            <option value="RANDOM" selected>Random (1m–5m)</option>
+            <option value="1m">1m</option>
+            <option value="3m">3m</option>
+            <option value="5m">5m</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Taker Fee / Sisi</label>
+          <select id="futuresFeeInput" onchange="recalculateAndRender()">
+            <option value="0.0005">0.05% Standar</option>
+            <option value="0.00045" selected>0.045% BNB</option>
+            <option value="0.0002">0.02% Maker</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Buffer Slippage (%)</label>
+          <input type="number" id="slippageBufferInput" value="0.02" min="0" step="0.01" onchange="recalculateAndRender()" />
+        </div>
+        <div class="field">
+          <label>Interval Scan (Detik)</label>
+          <input type="number" id="refreshSecInput" value="2" min="1" max="30" onchange="restartScanLoop()" />
+        </div>
+      </div>
+      <div class="note">
+        <strong>Net PnL & Fee Guard:</strong> Est. Net ROE dan Net PnL selalu memotong <em>fee buka + tutup (2x fee sisi)</em>, <em>buffer slippage (2x)</em>, serta <em>spread</em> dari bookTicker real-time Binance.
+      </div>
+    </div>
+
+    <div class="panel" id="api-panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Login API Key & Secret Binance Futures</h2>
+        <span class="panel-sub">HMAC-SHA256 langsung ke Binance (Web Crypto API)</span>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Binance API Key</label>
+          <input type="text" id="apiKeyInput" placeholder="Masukkan API Key Binance" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        </div>
+        <div class="field">
+          <label>Binance API Secret</label>
+          <input type="password" id="apiSecretInput" placeholder="Masukkan API Secret Binance" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        </div>
+      </div>
+      <div class="note">Login langsung menggunakan API Key & Secret (signature HMAC-SHA256 dibuat lokal di perangkat menggunakan Web Crypto API). Jika browser memblokir CORS pada endpoint privat, gunakan di dalam APK Wrapper / Android WebView atau local server.</div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+        <button class="ok sm" onclick="saveApiConfig()">Simpan API Key & Secret</button>
+        <button class="info sm" onclick="verifyFuturesAccount()">Login & Cek Saldo</button>
+        <button class="ghost sm" onclick="clearApiConfig()">Hapus API</button>
+        <span id="activeEndpointDisplay" class="panel-sub" style="align-self:center; margin-left:4px;">Direct: fapi.binance.com</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2 class="panel-title">Kandidat Scalping Terfilter (Real-Time Binance Futures)</h2>
+      <span class="panel-sub" id="filterSummarySub">Menampilkan sinyal teratas berdasarkan konfluensi</span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Aset & TF</th>
+            <th>Arah</th>
+            <th>Konfluensi</th>
+            <th>RSI-7 / Spike</th>
+            <th>Bid / Spread</th>
+            <th>Est. Net ROE</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="signalsBody">
+          <tr><td colspan="8" style="text-align:center; color:var(--muted);">Klik "Mulai Scan Futures" untuk memuat harga & peluang real-time Binance...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="term-grid">
+    <div class="panel" id="history-panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Riwayat Eksekusi Terbaru</h2>
+        <div style="display:flex; gap:6px;">
+          <button class="info sm" onclick="exportTradeHistoryCsv()">Export CSV</button>
+          <button class="ghost sm" onclick="clearHistory()">Reset Riwayat</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Aset</th>
+              <th>TF / Arah</th>
+              <th>Alasan</th>
+              <th>Net ROE</th>
+              <th>Net PnL</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="5" style="text-align:center; color:var(--muted);">Belum ada trade tertutup.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Terminal Log (Real-Time Binance)</h2>
+        <button class="ghost sm" onclick="clearLogs()">Bersihkan</button>
+      </div>
+      <div id="logBox" class="log">MoonBothery Futures Pro siap. Terhubung langsung ke pasar real-time Binance USDⓈ-M Futures.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const DIRECT_FAPI_ENDPOINTS = [
+    'https://fapi.binance.com',
+    'https://fapi1.binance.com',
+    'https://fapi2.binance.com'
+  ];
+  const RANDOM_TFS = [
+    { label: '1m',  mult: 1.00, moveBase: 0.36 },
+    { label: '3m',  mult: 1.30, moveBase: 0.54 },
+    { label: '5m',  mult: 1.55, moveBase: 0.75 }
+  ];
+  const INITIAL_DEMO_BALANCE = 100.0;
+  const STATE_STORAGE_KEY = 'mb_runtime_state_v2';
+  const API_STORAGE_KEY = 'mb_binance_api_v1';
+
+  let activeDirectBase = DIRECT_FAPI_ENDPOINTS[0];
+  let isScanning = false;
+  let autoLoopEnabled = false;
+  let compoundEnabled = true;
+  let scanInterval = null;
+  let isTickRunning = false;
+  let wakeLockSentinel = null;
+  let bookWs = null;
+  let liveBookMap = new Map();
+
+  let futuresSymbols = [];
+  let rankedSignals = [];
+  let latestRawCandidates = [];
+  let activePosition = null;
+  let nextScheduledAsset = null;
+  let timeOffsetMs = 0;
+  let lastOpenTimestamp = 0;
+  let lastCloseTimestamp = 0;
+
+  let demoBalanceUsdt = INITIAL_DEMO_BALANCE;
+  let demoRealizedPnl = 0;
+  let wins = 0;
+  let losses = 0;
+  let tradeHistory = [];
+  let chartSeries = [];
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const bal = parseFloat(localStorage.getItem('mb_demo_bal'));
+    const pnl = parseFloat(localStorage.getItem('mb_demo_pnl'));
+    const hist = JSON.parse(localStorage.getItem('mb_history') || '[]');
+    const savedRuntime = JSON.parse(localStorage.getItem(STATE_STORAGE_KEY) || 'null');
+    const savedApi = JSON.parse(localStorage.getItem(API_STORAGE_KEY) || 'null');
+
+    if (savedApi && savedApi.apiKey) {
+      document.getElementById('apiKeyInput').value = savedApi.apiKey;
+      document.getElementById('apiSecretInput').value = savedApi.apiSecret || '';
+      setBadge('apiBadge', 'API: Tersimpan', 'info');
+    }
+
+    if (!Number.isNaN(bal) && bal >= 0) demoBalanceUsdt = bal;
+    if (!Number.isNaN(pnl)) demoRealizedPnl = pnl;
+    if (Array.isArray(hist)) {
+      tradeHistory = hist;
+      wins = tradeHistory.filter(t => t.netUsd >= 0).length;
+      losses = tradeHistory.filter(t => t.netUsd < 0).length;
+    }
+
+    if (savedRuntime && typeof savedRuntime === 'object') {
+      if (typeof savedRuntime.marginUsdt === 'number' && savedRuntime.marginUsdt >= 5) {
+        document.getElementById('marginUsdtInput').value = savedRuntime.marginUsdt;
+      }
+      if (typeof savedRuntime.compoundEnabled === 'boolean') {
+        compoundEnabled = savedRuntime.compoundEnabled;
+        const cBtn = document.getElementById('compoundBtn');
+        cBtn.textContent = compoundEnabled ? 'ENABLE' : 'DISABLE';
+        cBtn.className = compoundEnabled ? 'tgl on' : 'tgl off';
+      }
+      if (savedRuntime.activePosition && savedRuntime.activePosition.symbol) {
+        activePosition = savedRuntime.activePosition;
+        chartSeries = Array.isArray(savedRuntime.chartSeries) && savedRuntime.chartSeries.length
+          ? savedRuntime.chartSeries
+          : [activePosition.entryPrice];
+      }
+      if (savedRuntime.autoLoopEnabled && !checkDailyLossLimit(true)) {
+        autoLoopEnabled = true;
+        const aBtn = document.getElementById('autoLoopBtn');
+        aBtn.textContent = 'ENABLE';
+        aBtn.className = 'tgl on';
+        setBadge('autoBadge', 'Auto Loop: CONTINUE', 'warn');
+      }
+      if (savedRuntime.wasScanning) {
+        setTimeout(() => { if (!isScanning) toggleScan(true); }, 350);
+      }
+    }
+
+    renderDemoUI();
+    renderStatsUI();
+    renderHistoryTable();
+    updatePosCard();
+    drawChart();
+    syncServerTime();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      setBadge('bgBadge', 'State: Background', 'warn');
+      persistState();
+    } else {
+      setBadge('bgBadge', 'State: Foreground', 'info');
+      requestKeepAwake();
+      if (isScanning && !isTickRunning) scanFuturesMarket();
+    }
+  });
+
+  window.addEventListener('pagehide', () => persistState());
+
+  async function requestKeepAwake() {
+    try {
+      if ('wakeLock' in navigator && !wakeLockSentinel) {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+      }
+    } catch (_) {}
+  }
+
+  function releaseKeepAwake() {
+    try {
+      if (wakeLockSentinel) {
+        wakeLockSentinel.release();
+        wakeLockSentinel = null;
+      }
+    } catch (_) {}
+  }
+
+  function persistState() {
+    localStorage.setItem('mb_demo_bal', demoBalanceUsdt.toFixed(6));
+    localStorage.setItem('mb_demo_pnl', demoRealizedPnl.toFixed(6));
+    localStorage.setItem('mb_history', JSON.stringify(tradeHistory.slice(0, 100)));
+    localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify({
+      marginUsdt: parseFloat(document.getElementById('marginUsdtInput').value) || 15,
+      compoundEnabled,
+      autoLoopEnabled,
+      wasScanning: isScanning,
+      activePosition,
+      chartSeries: chartSeries.slice(-45)
+    }));
+  }
+
+  function onExecModeChange() {
+    const mode = document.getElementById('execModeInput').value;
+    if (mode === 'LIVE') {
+      logLine('[MODE LIVE] Pastikan API Key & Secret sudah diisi dengan izin Futures aktif.');
+    } else {
+      logLine('[MODE DEMO] Menggunakan saldo Demo 100 USDT dengan harga REAL-TIME pasar Binance.');
+    }
+  }
+
+  function renderDemoUI() {
+    const locked = (activePosition && activePosition.isDemo) ? activePosition.marginUsdt : 0;
+    const eq = demoBalanceUsdt + locked;
+    const cls = demoRealizedPnl >= 0 ? 'pos' : 'neg';
+    const sign = demoRealizedPnl >= 0 ? '+' : '';
+    document.getElementById('demoBadge').textContent = `Demo: ${demoBalanceUsdt.toFixed(2)} USDT`;
+    document.getElementById('demoBalVal').innerHTML =
+      `${demoBalanceUsdt.toFixed(2)} USDT <span class="${cls}" style="font-size:0.78rem;">(${sign}${demoRealizedPnl.toFixed(4)})</span>`;
+    document.getElementById('demoBalSub').textContent =
+      `Margin Terpakai: ${locked.toFixed(2)} • Ekuitas: ${eq.toFixed(2)} USDT`;
+  }
+
+  function renderStatsUI() {
+    const total = wins + losses;
+    const maxTrades = parseInt(document.getElementById('maxTradesInput').value, 10) || 25;
+    const wr = total > 0 ? ((wins / total) * 100).toFixed(1) : '0.0';
+    const sign = demoRealizedPnl >= 0 ? '+' : '';
+    const cls = demoRealizedPnl >= 0 ? 'pos' : 'neg';
+    document.getElementById('statsVal').textContent = `${wins}W / ${losses}L (${wr}%)`;
+    document.getElementById('statsSub').innerHTML =
+      `Total Net PnL: <span class="${cls}">${sign}${demoRealizedPnl.toFixed(4)} USDT</span> • Trade: ${total}/${maxTrades}`;
+  }
+
+  function getDailyLossThreshold() {
+    const raw = parseFloat(document.getElementById('dailyLossLimitInput').value);
+    if (Number.isNaN(raw) || raw === 0) return null;
+    return -Math.abs(raw);
+  }
+
+  function checkDailyLossLimit(silentIfOk = true) {
+    const threshold = getDailyLossThreshold();
+    if (threshold === null) return false;
+    if (demoRealizedPnl <= threshold) {
+      if (autoLoopEnabled) {
+        autoLoopEnabled = false;
+        const btn = document.getElementById('autoLoopBtn');
+        btn.textContent = 'DISABLE';
+        btn.className = 'tgl off';
+      }
+      setBadge('autoBadge', 'AUTO STOP (DLL)', 'bad');
+      persistState();
+      logLine(`[DAILY LOSS LIMIT] Total Net PnL ${demoRealizedPnl.toFixed(4)} USDT <= batas ${threshold.toFixed(2)} USDT. Auto Loop dihentikan.`);
+      return true;
+    }
+    if (!silentIfOk) {
+      logLine(`Daily Loss Limit aktif di ${threshold.toFixed(2)} USDT.`);
+    }
+    return false;
+  }
+
+  function useDemo100Usdt() {
+    document.getElementById('execModeInput').value = 'DEMO';
+    if (demoBalanceUsdt <= 0 && !activePosition) {
+      demoBalanceUsdt = INITIAL_DEMO_BALANCE;
+      demoRealizedPnl = 0;
+    }
+    const m = parseFloat(document.getElementById('marginUsdtInput').value) || 0;
+    if (m <= 0 || m > demoBalanceUsdt) {
+      document.getElementById('marginUsdtInput').value = Math.max(5, Math.min(15, Math.floor(demoBalanceUsdt)));
+    }
+    persistState();
+    renderDemoUI();
+    logLine(`Saldo Demo ${demoBalanceUsdt.toFixed(2)} USDT aktif (harga real-time Binance).`);
+  }
+
+  function resetDemo100Usdt() {
+    if (activePosition && !activePosition.isDemo) {
+      logLine('Ada posisi LIVE aktif. Tutup posisi LIVE terlebih dahulu sebelum reset Demo.');
+      return;
+    }
+    activePosition = null;
+    demoBalanceUsdt = INITIAL_DEMO_BALANCE;
+    demoRealizedPnl = 0;
+    wins = 0;
+    losses = 0;
+    tradeHistory = [];
+    document.getElementById('marginUsdtInput').value = 15;
+    persistState();
+    renderDemoUI();
+    renderStatsUI();
+    renderHistoryTable();
+    updatePosCard();
+    drawChart();
+    if (autoLoopEnabled) setBadge('autoBadge', 'Auto Loop: CONTINUE', 'warn');
+    logLine('Saldo Demo, margin & statistik direset ke 100.00 USDT.');
+  }
+
+  function clearHistory() {
+    tradeHistory = [];
+    wins = 0;
+    losses = 0;
+    persistState();
+    renderStatsUI();
+    renderHistoryTable();
+  }
+
+  function exportTradeHistoryCsv() {
+    if (!tradeHistory.length) {
+      logLine('Belum ada riwayat trade tertutup untuk diekspor ke CSV.');
+      return;
+    }
+    const headers = ['Timestamp', 'Mode', 'Symbol', 'Timeframe', 'Side', 'Reason', 'Margin_USDT', 'Leverage', 'Net_ROE_Pct', 'Net_PnL_USDT'];
+    const lines = [headers.join(',')];
+    for (const h of tradeHistory) {
+      const row = [
+        h.time || '', h.mode || 'DEMO', h.symbol || '', h.timeframe || '', h.side || '', h.reason || '',
+        typeof h.marginUsdt === 'number' ? h.marginUsdt.toFixed(2) : '',
+        h.leverage || '',
+        typeof h.netRoePct === 'number' ? h.netRoePct.toFixed(4) : '',
+        typeof h.netUsd === 'number' ? h.netUsd.toFixed(6) : ''
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+      lines.push(row.join(','));
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `moonbot-trade-history-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    logLine(`Berhasil mengekspor ${tradeHistory.length} trade ke CSV.`);
+  }
+
+  function renderHistoryTable() {
+    const tb = document.getElementById('historyBody');
+    if (!tradeHistory.length) {
+      tb.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Belum ada trade tertutup.</td></tr>`;
+      return;
+    }
+    tb.innerHTML = tradeHistory.slice(0, 10).map(h => {
+      const cls = h.netUsd >= 0 ? 'pos' : 'neg';
+      const s = h.netUsd >= 0 ? '+' : '';
+      return `
+        <tr>
+          <td><strong>${h.symbol}</strong><span class="sub">${h.mode || 'DEMO'}</span></td>
+          <td>${h.timeframe} • ${h.side}</td>
+          <td>${h.reason}</td>
+          <td class="${cls}">${s}${h.netRoePct.toFixed(2)}%</td>
+          <td class="${cls}">${s}$${h.netUsd.toFixed(4)}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function logLine(msg) {
+    const box = document.getElementById('logBox');
+    const t = new Date().toLocaleTimeString('id-ID');
+    const div = document.createElement('div');
+    div.textContent = `[${t}] ${msg}`;
+    if (box.textContent.startsWith('MoonBothery Futures Pro siap.')) box.innerHTML = '';
+    box.prepend(div);
+  }
+
+  function clearLogs() {
+    document.getElementById('logBox').innerHTML = 'MoonBothery Futures Pro siap. Terhubung langsung ke pasar real-time Binance USDⓈ-M Futures.';
+  }
+
+  function getApiCreds() {
+    const apiKey = document.getElementById('apiKeyInput').value.trim();
+    const apiSecret = document.getElementById('apiSecretInput').value.trim();
+    if (!apiKey || !apiSecret) {
+      throw new Error('Masukkan Binance API Key dan API Secret terlebih dahulu.');
+    }
+    return { apiKey, apiSecret };
+  }
+
+  function saveApiConfig() {
+    try {
+      const creds = getApiCreds();
+      localStorage.setItem(API_STORAGE_KEY, JSON.stringify(creds));
+      setBadge('apiBadge', 'API: Tersimpan', 'info');
+      logLine('API Key & Secret Binance disimpan secara lokal di perangkat ini.');
+    } catch (err) {
+      logLine(err.message);
+    }
+  }
+
+  function clearApiConfig() {
+    document.getElementById('apiKeyInput').value = '';
+    document.getElementById('apiSecretInput').value = '';
+    localStorage.removeItem(API_STORAGE_KEY);
+    setBadge('apiBadge', 'API: Dihapus', '');
+    logLine('API Key & Secret dihapus dari perangkat.');
+  }
+
+  function setBadge(id, text, cls) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = `badge ${cls}`.trim();
+  }
+
+  async function rawFetchJson(url, opts = {}, timeoutMs = 8000) {
+    const ctrl = new AbortController();
+    const tm = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { ...opts, signal: ctrl.signal });
+      const txt = await res.text();
+      let data;
+      try { data = JSON.parse(txt); } catch { data = { raw: txt }; }
+      if (!res.ok) throw new Error(data.msg || data.message || `HTTP ${res.status}`);
+      return data;
+    } finally {
+      clearTimeout(tm);
+    }
+  }
+
+  async function syncServerTime() {
+    try {
+      const data = await rawFetchJson(`${activeDirectBase}/fapi/v1/time`, {}, 5000);
+      if (data && data.serverTime) {
+        timeOffsetMs = data.serverTime - Date.now();
+      }
+    } catch (_) {}
+  }
+
+  async function fapiGet(path, params = {}) {
+    const qs = new URLSearchParams(params).toString();
+    const suffix = qs ? `?${qs}` : '';
+    const candidates = [activeDirectBase, ...DIRECT_FAPI_ENDPOINTS.filter(e => e !== activeDirectBase)];
+    let lastErr = null;
+    for (const base of candidates) {
+      try {
+        const data = await rawFetchJson(`${base}${path}${suffix}`, {}, 6000);
+        if (base !== activeDirectBase) {
+          activeDirectBase = base;
+          document.getElementById('routeModeInput').value = base;
+        }
+        document.getElementById('activeEndpointDisplay').textContent = `Direct: ${base.replace('https://', '')}`;
+        return data;
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error('Gagal terhubung ke Binance Futures API.');
+  }
+
+  function startBookTickerWs() {
+    if (bookWs && (bookWs.readyState === WebSocket.OPEN || bookWs.readyState === WebSocket.CONNECTING)) return;
+    try {
+      bookWs = new WebSocket('wss://fstream.binance.com/ws/!bookTicker');
+      bookWs.onopen = () => {
+        setBadge('wsBadge', 'WS: LIVE', 'ok');
+        logLine('WebSocket Real-Time Binance (!bookTicker) terhubung.');
+      };
+      bookWs.onmessage = (evt) => {
+        try {
+          const msg = JSON.parse(evt.data);
+          if (msg && msg.s && msg.b && msg.a) {
+            liveBookMap.set(msg.s, { symbol: msg.s, bidPrice: msg.b, askPrice: msg.a });
+          }
+        } catch (_) {}
+      };
+      bookWs.onerror = () => {
+        setBadge('wsBadge', 'WS: Error', 'bad');
+      };
+      bookWs.onclose = () => {
+        setBadge('wsBadge', 'WS: Putus', 'warn');
+        if (isScanning) {
+          setTimeout(() => { if (isScanning) startBookTickerWs(); }, 2500);
+        }
+      };
+    } catch (_) {
+      setBadge('wsBadge', 'WS: Error', 'bad');
+    }
+  }
+
+  function stopBookTickerWs() {
+    if (bookWs) {
+      try { bookWs.close(); } catch (_) {}
+      bookWs = null;
+    }
+    setBadge('wsBadge', 'WS: Idle', '');
+  }
+
+  async function hmacSha256Hex(secret, message) {
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      'raw',
+      enc.encode(secret),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign']
+    );
+    const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
+    return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function signedApi(path, method = 'GET', params = {}) {
+    const { apiKey, apiSecret } = getApiCreds();
+    const allParams = {
+      ...params,
+      recvWindow: 6000,
+      timestamp: Date.now() + timeOffsetMs
+    };
+    const qs = new URLSearchParams(allParams).toString();
+    const signature = await hmacSha256Hex(apiSecret, qs);
+    const url = `${activeDirectBase}${path}?${qs}&signature=${signature}`;
+    return await rawFetchJson(url, {
+      method,
+      headers: { 'X-MBX-APIKEY': apiKey }
+    }, 10000);
+  }
+
+  async function verifyFuturesAccount() {
+    try {
+      await syncServerTime();
+      const acc = await signedApi('/fapi/v2/account', 'GET');
+      if (!Array.isArray(acc.assets)) throw new Error(acc.msg || 'Format data akun Binance tidak sesuai.');
+      const u = acc.assets.find(a => a.asset === 'USDT');
+      const avail = u ? parseFloat(u.availableBalance) : 0;
+      const wallet = u ? parseFloat(u.walletBalance) : 0;
+      setBadge('apiBadge', 'API: Futures OK', 'ok');
+      logLine(`Login Binance berhasil! Saldo USDT Futures: ${avail.toFixed(2)} (Wallet: ${wallet.toFixed(2)} USDT).`);
+    } catch (err) {
+      setBadge('apiBadge', 'API: Gagal', 'bad');
+      logLine(`Login/Cek API gagal: ${err.message}`);
+    }
+  }
+
+  function calcEma(values, period) {
+    if (!values.length) return 0;
+    const k = 2 / (period + 1);
+    let ema = values[0];
+    for (let i = 1; i < values.length; i++) {
+      ema = (values[i] * k) + (ema * (1 - k));
+    }
+    return ema;
+  }
+
+  function calcRsi(closes, period = 6) {
+    if (closes.length < period + 1) return 50;
+    let gains = 0, lossesSum = 0;
+    for (let i = closes.length - period; i < closes.length; i++) {
+      const diff = closes[i] - closes[i - 1];
+      if (diff >= 0) gains += diff; else lossesSum += Math.abs(diff);
+    }
+    if (lossesSum === 0) return gains > 0 ? 74 : 50;
+    const rs = (gains / period) / (lossesSum / period);
+    return 100 - (100 / (1 + rs));
+  }
+
+  function pickTf() {
+    const mode = document.getElementById('timeframeModeInput').value;
+    if (mode !== 'RANDOM') return RANDOM_TFS.find(t => t.label === mode) || RANDOM_TFS[1];
+    return RANDOM_TFS[Math.floor(Math.random() * RANDOM_TFS.length)];
+  }
+
+  function onTfChange() {
+    const tf = document.getElementById('timeframeModeInput').value;
+    logLine(`Timeframe diubah ke: ${tf === 'RANDOM' ? 'RANDOM (1m–5m)' : tf}.`);
+    if (isScanning) scanFuturesMarket();
+  }
+
+  function toggleAutoLoop() {
+    if (!autoLoopEnabled && checkDailyLossLimit(true)) return;
+    if (!autoLoopEnabled && document.getElementById('execModeInput').value === 'LIVE') {
+      try { getApiCreds(); } catch (err) { logLine(err.message); return; }
+    }
+    autoLoopEnabled = !autoLoopEnabled;
+    const btn = document.getElementById('autoLoopBtn');
+    if (autoLoopEnabled) {
+      btn.textContent = 'ENABLE';
+      btn.className = 'tgl on';
+      setBadge('autoBadge', 'Auto Loop: CONTINUE', 'warn');
+      requestKeepAwake();
+      logLine(`Auto Open & Auto Close Continue DIAKTIFKAN (Mode: ${document.getElementById('execModeInput').value} • Real-Time Binance).`);
+    } else {
+      btn.textContent = 'DISABLE';
+      btn.className = 'tgl off';
+      setBadge('autoBadge', 'Auto Loop: OFF', '');
+      logLine('Auto Loop DINONAKTIFKAN.');
+    }
+    persistState();
+  }
+
+  function toggleCompound() {
+    compoundEnabled = !compoundEnabled;
+    const btn = document.getElementById('compoundBtn');
+    if (compoundEnabled) {
+      btn.textContent = 'ENABLE';
+      btn.className = 'tgl on';
+      logLine('Auto-Compound Margin DIAKTIFKAN.');
+    } else {
+      btn.textContent = 'DISABLE';
+      btn.className = 'tgl off';
+      logLine('Auto-Compound Margin DINONAKTIFKAN.');
+    }
+    persistState();
+  }
+
+  function computeNetRoePct(rawPriceChangePct, side, leverage, feeRate, bufferPct, spreadPct = 0) {
+    const dir = side === 'LONG' ? 1 : -1;
+    const signedPct = rawPriceChangePct * dir;
+    const totalCostPct = (feeRate * 2 * 100) + (bufferPct * 2) + Math.max(0, spreadPct);
+    return (signedPct - totalCostPct) * leverage;
+  }
+
+  function evaluatePositionNet(pos, leverage, feeRate, bufferPct) {
+    const rawPct = pos.entryPrice > 0 ? ((pos.markPrice - pos.entryPrice) / pos.entryPrice) * 100 : 0;
+    const sp = pos.spreadPct || 0;
+    const netRoePct = computeNetRoePct(rawPct, pos.side, leverage, feeRate, bufferPct, sp);
+    const grossUsd = ((pos.side === 'LONG' ? rawPct : -rawPct) / 100) * pos.marginUsdt * leverage;
+    const notionalUsdt = pos.marginUsdt * leverage;
+    const estFeeAndSlipUsd = notionalUsdt * (((feeRate * 2) + ((bufferPct * 2 + sp) / 100)));
+    const netUsd = (netRoePct / 100) * pos.marginUsdt;
+    return { netRoePct, netUsd, grossUsd, estFeeAndSlipUsd };
+  }
+
+  async function loadExchangeInfo() {
+    if (futuresSymbols.length > 0) return;
+    const info = await fapiGet('/fapi/v1/exchangeInfo');
+    futuresSymbols = (info.symbols || [])
+      .filter(s => s.contractType === 'PERPETUAL' && s.status === 'TRADING' && s.quoteAsset === 'USDT')
+      .map(s => {
+        const lot = (s.filters || []).find(f => f.filterType === 'MARKET_LOT_SIZE' || f.filterType === 'LOT_SIZE') || {};
+        return { symbol: s.symbol, stepSize: parseFloat(lot.stepSize || '0.001') };
+      });
+  }
+
+  async function analyzePair(symInfo, book, leverage, feeRate, bufferPct) {
+    const tf = pickTf();
+    const [klines, depth] = await Promise.all([
+      fapiGet('/fapi/v1/klines', { symbol: symInfo.symbol, interval: tf.label, limit: 8 }),
+      fapiGet('/fapi/v1/depth', { symbol: symInfo.symbol, limit: 5 })
+    ]);
+    if (!Array.isArray(klines) || klines.length < 3) return null;
+
+    const closes = klines.map(k => parseFloat(k[4])).filter(n => n > 0);
+    if (closes.length < 3) return null;
+
+    const prev = klines[klines.length - 2];
+    const curr = klines[klines.length - 1];
+    const o = parseFloat(curr[1]);
+    const h = parseFloat(curr[2]);
+    const l = parseFloat(curr[3]);
+    const c = parseFloat(curr[4]);
+    const v = parseFloat(curr[5]);
+    const pv = parseFloat(prev[5]) || 1;
+    if (o <= 0 || c <= 0) return null;
+
+    const emaFast = calcEma(closes, 3);
+    const emaSlow = calcEma(closes, 6);
+    const rsi7 = calcRsi(closes, Math.min(6, closes.length - 1));
+    const volSpike = Math.min(4.0, v / pv);
+    const candleMovePct = (((c - o) / o) * 100) * tf.mult;
+    const rangePct = Math.max(0.02, (((h - l) / o) * 100) * tf.mult);
+
+    let bidV = 0, askV = 0;
+    for (const [, q] of (depth.bids || [])) bidV += parseFloat(q);
+    for (const [, q] of (depth.asks || [])) askV += parseFloat(q);
+    const totalDepth = (bidV + askV) || 1;
+    const bidRatio = (bidV / totalDepth) * 100;
+    const askRatio = 100 - bidRatio;
+
+    const bid = parseFloat(book.bidPrice);
+    const ask = parseFloat(book.askPrice);
+    const mid = (bid + ask) / 2;
+    const spreadPct = mid > 0 ? ((ask - bid) / mid) * 100 : 0.05;
+
+    const emaBull = emaFast >= emaSlow;
+    const side = (emaBull && candleMovePct >= -0.02) ? 'LONG' : ((!emaBull && candleMovePct <= 0.02) ? 'SHORT' : (candleMovePct >= 0 ? 'LONG' : 'SHORT'));
+
+    let score = 20;
+    if ((side === 'LONG' && emaFast > emaSlow) || (side === 'SHORT' && emaFast < emaSlow)) score += 22;
+    if ((side === 'LONG' && candleMovePct > 0) || (side === 'SHORT' && candleMovePct < 0)) score += 18;
+    if (side === 'LONG' && bidRatio >= 52 && rsi7 < 76) score += 20;
+    if (side === 'SHORT' && askRatio >= 52 && rsi7 > 24) score += 20;
+    const minSpike = parseFloat(document.getElementById('minSpikeInput').value) || 1.25;
+    if (volSpike >= minSpike) score += 12;
+    const maxSpread = parseFloat(document.getElementById('maxSpreadPctInput').value) || 0.08;
+    if (spreadPct <= maxSpread) score += 6;
+    score = Math.max(0, Math.min(100, score));
+
+    const expectedMove = Math.max(tf.moveBase * 0.75, Math.min(rangePct * 1.1, Math.abs(candleMovePct) * 1.3 + tf.moveBase * 0.55));
+    const netRoePct = computeNetRoePct(expectedMove, side, leverage, feeRate, bufferPct, spreadPct);
+
+    return {
+      symbol: symInfo.symbol,
+      timeframe: tf.label,
+      side,
+      markPrice: mid,
+      volSpike,
+      rsi7,
+      spreadPct,
+      bidRatio,
+      rawExpectedMovePct: expectedMove,
+      netRoePct,
+      confluenceScore: score,
+      stepSize: symInfo.stepSize
+    };
+  }
+
+  function isSignalEligible(sig) {
+    if (!sig) return false;
+    const minScore = parseFloat(document.getElementById('minConfluenceInput').value) || 65;
+    const minSpike = parseFloat(document.getElementById('minSpikeInput').value) || 1.25;
+    const maxSpread = parseFloat(document.getElementById('maxSpreadPctInput').value) || 0.08;
+    const obOk = sig.side === 'LONG' ? (sig.bidRatio >= 50 && sig.rsi7 < 78) : ((100 - sig.bidRatio) >= 50 && sig.rsi7 > 22);
+    return sig.confluenceScore >= minScore && sig.volSpike >= minSpike && sig.spreadPct <= maxSpread && obOk;
+  }
+
+  function canAutoOpenNow() {
+    if (!autoLoopEnabled || activePosition || !nextScheduledAsset) return false;
+    if (checkDailyLossLimit(true)) return false;
+    if (!isSignalEligible(nextScheduledAsset)) return false;
+
+    const totalTrades = wins + losses;
+    const maxTrades = parseInt(document.getElementById('maxTradesInput').value, 10) || 25;
+    if (totalTrades >= maxTrades) {
+      autoLoopEnabled = false;
+      document.getElementById('autoLoopBtn').textContent = 'DISABLE';
+      document.getElementById('autoLoopBtn').className = 'tgl off';
+      setBadge('autoBadge', 'Auto Loop: MAX TRADE', 'bad');
+      persistState();
+      logLine(`[MAX TRADE] Tercapai batas ${maxTrades} trade sesi. Auto Loop dihentikan.`);
+      return false;
+    }
+    const cooldownSec = Math.max(0, parseFloat(document.getElementById('cooldownSecInput').value) || 0);
+    const elapsedSinceClose = (Date.now() - lastCloseTimestamp) / 1000;
+    if (lastCloseTimestamp > 0 && elapsedSinceClose < cooldownSec) return false;
+    return Date.now() - lastOpenTimestamp > 1200;
+  }
+
+  async function scanFuturesMarket() {
+    if (!isScanning || isTickRunning) return;
+    isTickRunning = true;
+    try {
+      await loadExchangeInfo();
+
+      const [t24, books] = await Promise.all([
+        fapiGet('/fapi/v1/ticker/24hr'),
+        fapiGet('/fapi/v1/ticker/bookTicker')
+      ]);
+      const bookMap = new Map(books.map(b => [b.symbol, b]));
+      for (const [sym, wb] of liveBookMap.entries()) {
+        bookMap.set(sym, wb);
+      }
+      const validSet = new Set(futuresSymbols.map(s => s.symbol));
+
+      const top = t24
+        .filter(t => validSet.has(t.symbol) && bookMap.has(t.symbol))
+        .sort((a, b) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume))
+        .slice(0, 12);
+
+      const lev = parseInt(document.getElementById('leverageInput').value, 10) || 5;
+      const fee = parseFloat(document.getElementById('futuresFeeInput').value) || 0.00045;
+      const buf = parseFloat(document.getElementById('slippageBufferInput').value) || 0.02;
+
+      const res = await Promise.all(top.map(t => {
+        const info = futuresSymbols.find(s => s.symbol === t.symbol);
+        return analyzePair(info, bookMap.get(t.symbol), lev, fee, buf);
+      }));
+
+      latestRawCandidates = res.filter(Boolean);
+      recalculateAndRender();
+
+      if (activePosition) {
+        const b = bookMap.get(activePosition.symbol);
+        if (b) {
+          const bid = parseFloat(b.bidPrice), ask = parseFloat(b.askPrice);
+          activePosition.markPrice = (bid + ask) / 2;
+          activePosition.spreadPct = activePosition.markPrice > 0 ? ((ask - bid) / activePosition.markPrice) * 100 : (activePosition.spreadPct || 0);
+        }
+        pushChartPoint(activePosition.markPrice);
+        updatePosCard();
+        renderDemoUI();
+        persistState();
+        if (autoLoopEnabled) await checkAutoClose();
+      } else if (nextScheduledAsset) {
+        pushChartPoint(nextScheduledAsset.markPrice);
+        updateOrderbookBar(nextScheduledAsset);
+        updateChartHeader(nextScheduledAsset);
+        if (!document.hidden) drawChart();
+      }
+
+      if (canAutoOpenNow()) {
+        lastOpenTimestamp = Date.now();
+        await openPositionBySymbol(nextScheduledAsset.symbol, 'AUTO');
+      }
+
+      const tfMode = document.getElementById('timeframeModeInput').value;
+      document.getElementById('scanStats').textContent =
+        `TF: ${tfMode} • Pair: ${latestRawCandidates.length} • ${new Date().toLocaleTimeString('id-ID')}`;
+      setBadge('scanBadge', 'Scanner: Binance LIVE', 'ok');
+    } catch (err) {
+      setBadge('scanBadge', 'Scanner: Error', 'bad');
+      logLine(`[BINANCE FEED ERR] ${err.message}`);
+    } finally {
+      isTickRunning = false;
+    }
+  }
+
+  function restartScanLoop() {
+    if (scanInterval) {
+      clearInterval(scanInterval);
+      scanInterval = null;
+    }
+    if (!isScanning) return;
+    const sec = Math.max(1, parseFloat(document.getElementById('refreshSecInput').value) || 2);
+    scanInterval = setInterval(() => {
+      if (isScanning && !isTickRunning) scanFuturesMarket();
+    }, sec * 1000);
+  }
+
+  function recalculateAndRender() {
+    const lev = parseInt(document.getElementById('leverageInput').value, 10) || 5;
+    const fee = parseFloat(document.getElementById('futuresFeeInput').value) || 0.00045;
+    const buf = parseFloat(document.getElementById('slippageBufferInput').value) || 0.02;
+
+    rankedSignals = latestRawCandidates
+      .map(it => {
+        const netRoePct = computeNetRoePct(it.rawExpectedMovePct, it.side, lev, fee, buf, it.spreadPct || 0);
+        return { ...it, leverage: lev, netRoePct };
+      })
+      .sort((a, b) => (b.confluenceScore - a.confluenceScore) || (b.netRoePct - a.netRoePct));
+
+    const eligible = rankedSignals.filter(isSignalEligible);
+    nextScheduledAsset = eligible[0] || rankedSignals[0] || null;
+    document.getElementById('filterSummarySub').textContent =
+      `Lolos Filter: ${eligible.length}/${rankedSignals.length} sinyal (Min Skor ${document.getElementById('minConfluenceInput').value || 65})`;
+    updateNextCard();
+    renderSignalsTable();
+  }
+
+  function updateNextCard() {
+    const t = document.getElementById('nextTitle');
+    const s = document.getElementById('nextSub');
+    if (!nextScheduledAsset) {
+      t.textContent = 'Menunggu Kandidat...';
+      s.textContent = 'Belum ada data sinyal';
+      return;
+    }
+    const ok = isSignalEligible(nextScheduledAsset);
+    const dir = nextScheduledAsset.side === 'LONG' ? `<span class="tag long">LONG</span>` : `<span class="tag short">SHORT</span>`;
+    const tf = `<span class="tag tf">${nextScheduledAsset.timeframe}</span>`;
+    t.innerHTML = `${nextScheduledAsset.symbol} ${dir}${tf} <span class="${ok ? 'pos' : 'neg'}">Skor ${nextScheduledAsset.confluenceScore.toFixed(0)}</span>`;
+    s.textContent = `${ok ? 'READY AUTO-OPEN' : 'MENUNGGU KONFLUENSI'} • Spike ${nextScheduledAsset.volSpike.toFixed(2)}x • RSI ${nextScheduledAsset.rsi7.toFixed(0)}`;
+  }
+
+  function updatePosCard() {
+    const t = document.getElementById('posTitle');
+    const s = document.getElementById('posSub');
+    if (!activePosition) {
+      t.textContent = 'Tidak Ada Posisi';
+      s.textContent = 'Menunggu sinyal konfluensi real-time Binance...';
+      return;
+    }
+    const lev = parseInt(document.getElementById('leverageInput').value, 10) || activePosition.leverage;
+    const fee = parseFloat(document.getElementById('futuresFeeInput').value) || 0.00045;
+    const buf = parseFloat(document.getElementById('slippageBufferInput').value) || 0.02;
+    const { netRoePct, netUsd, estFeeAndSlipUsd } = evaluatePositionNet(activePosition, lev, fee, buf);
+    if (netRoePct > (activePosition.peakNetRoe || -999)) activePosition.peakNetRoe = netRoePct;
+
+    const cls = netRoePct >= 0 ? 'pos' : 'neg';
+    const dir = activePosition.side === 'LONG' ? `<span class="tag long">LONG</span>` : `<span class="tag short">SHORT</span>`;
+    const tf = `<span class="tag tf">${activePosition.timeframe}</span>`;
+
+    t.innerHTML = `${activePosition.symbol} ${dir}${tf} <span class="${cls}">${netRoePct >= 0 ? '+' : ''}${netRoePct.toFixed(2)}% (${netUsd >= 0 ? '+' : ''}$${netUsd.toFixed(3)})</span>`;
+    s.textContent = `Entry ${activePosition.entryPrice} → ${activePosition.markPrice.toFixed(6)} • Est. Biaya ~$${estFeeAndSlipUsd.toFixed(3)} • ${activePosition.isDemo ? 'DEMO (LIVE PRICE)' : 'LIVE'}`;
+    updateChartHeader(activePosition, netRoePct);
+    if (!document.hidden) drawChart();
+  }
+
+  function updateOrderbookBar(item) {
+    const bidPct = Math.max(10, Math.min(90, item.bidRatio || 50));
+    const askPct = 100 - bidPct;
+    document.getElementById('obBidBar').style.width = `${bidPct.toFixed(1)}%`;
+    document.getElementById('obBidLabel').textContent = `Bid Pressure: ${bidPct.toFixed(0)}%`;
+    document.getElementById('obAskLabel').textContent = `Ask Pressure: ${askPct.toFixed(0)}%`;
+    document.getElementById('obSpreadLabel').textContent = `Spread: ${(item.spreadPct || 0.01).toFixed(3)}%`;
+  }
+
+  function updateChartHeader(item, liveRoe = null) {
+    document.getElementById('chartTitle').textContent =
+      `Live Scalping Chart — ${item.symbol} (${item.side} • TF ${item.timeframe})`;
+    const tgt = parseFloat(document.getElementById('targetNetProfitPctInput').value) || 0.85;
+    const sl = parseFloat(document.getElementById('stopLossPctInput').value) || -0.65;
+    document.getElementById('chartMeta').textContent =
+      liveRoe !== null
+        ? `Net ROE: ${liveRoe >= 0 ? '+' : ''}${liveRoe.toFixed(2)}% | TP ${tgt}% / SL ${sl}%`
+        : `Est. Net ROE: ${item.netRoePct >= 0 ? '+' : ''}${item.netRoePct.toFixed(2)}% | TP ${tgt}% / SL ${sl}%`;
+  }
+
+  function pushChartPoint(price) {
+    if (!price || Number.isNaN(price)) return;
+    chartSeries.push(price);
+    if (chartSeries.length > 45) chartSeries.shift();
+  }
+
+  function drawChart() {
+    const cv = document.getElementById('priceChart');
+    const ctx = cv.getContext('2d');
+    const w = cv.width, h = cv.height;
+    ctx.clearRect(0, 0, w, h);
+
+    if (chartSeries.length < 2) {
+      ctx.fillStyle = '#8695b0';
+      ctx.font = '12px sans-serif';
+      ctx.fillText('Menunggu tick harga real-time Binance...', 18, h / 2);
+      return;
+    }
+
+    const minV = Math.min(...chartSeries);
+    const maxV = Math.max(...chartSeries);
+    const span = Math.max(maxV - minV, minV * 0.0005 || 1e-6);
+    const pad = 18;
+
+    const toY = v => h - pad - (((v - minV) / span) * (h - pad * 2));
+    const toX = i => pad + ((i / (chartSeries.length - 1)) * (w - pad * 2));
+
+    ctx.strokeStyle = 'rgba(134,149,176,0.14)';
+    ctx.lineWidth = 1;
+    for (let g = 0; g <= 3; g++) {
+      const gy = pad + (g / 3) * (h - pad * 2);
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
+
+    if (activePosition && activePosition.entryPrice > 0) {
+      const ey = toY(activePosition.entryPrice);
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#f0b90b';
+      ctx.beginPath(); ctx.moveTo(0, ey); ctx.lineTo(w, ey); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    const last = chartSeries[chartSeries.length - 1];
+    const prev = chartSeries[chartSeries.length - 2];
+    ctx.strokeStyle = last >= prev ? '#0ecb81' : '#f6465d';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    chartSeries.forEach((val, idx) => {
+      const x = toX(idx), y = toY(val);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  function renderSignalsTable() {
+    const tb = document.getElementById('signalsBody');
+    if (!rankedSignals.length) {
+      tb.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted);">Belum ada sinyal terbentuk.</td></tr>`;
+      return;
+    }
+    tb.innerHTML = rankedSignals.map((r, i) => {
+      const ok = isSignalEligible(r);
+      const dir = r.side === 'LONG' ? `<span class="tag long">▲ LONG</span>` : `<span class="tag short">▼ SHORT</span>`;
+      const cls = r.netRoePct >= 0 ? 'pos' : 'neg';
+      const spikeBadge = r.volSpike >= 1.5 ? `<span class="tag spike">⚡${r.volSpike.toFixed(1)}x</span>` : '';
+      return `
+        <tr>
+          <td><strong>#${i + 1}</strong></td>
+          <td><strong>${r.symbol}</strong><span class="sub">TF ${r.timeframe} • ${r.leverage}x</span></td>
+          <td>${dir}</td>
+          <td><strong class="${ok ? 'pos' : ''}">${r.confluenceScore.toFixed(0)}/100</strong><span class="sub">${ok ? 'LOLOS' : 'FILTER'}</span></td>
+          <td>RSI ${r.rsi7.toFixed(0)} • ${r.volSpike.toFixed(2)}x${spikeBadge}</td>
+          <td>Bid ${r.bidRatio.toFixed(0)}%<span class="sub">Spr ${r.spreadPct.toFixed(3)}%</span></td>
+          <td class="${cls}">${r.netRoePct >= 0 ? '+' : ''}${r.netRoePct.toFixed(2)}%</td>
+          <td><button class="sm ok" onclick="openPositionBySymbol('${r.symbol}', 'MANUAL')">Buka</button></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function checkAutoClose() {
+    if (!activePosition) return;
+    const lev = parseInt(document.getElementById('leverageInput').value, 10) || activePosition.leverage;
+    const fee = parseFloat(document.getElementById('futuresFeeInput').value) || 0.00045;
+    const buf = parseFloat(document.getElementById('slippageBufferInput').value) || 0.02;
+    const tgt = parseFloat(document.getElementById('targetNetProfitPctInput').value) || 0.85;
+    const sl = parseFloat(document.getElementById('stopLossPctInput').value) || -0.65;
+    const beTrig = parseFloat(document.getElementById('beTriggerInput').value) || 0.45;
+    const beLock = parseFloat(document.getElementById('beLockInput').value) || 0.15;
+
+    const { netRoePct } = evaluatePositionNet(activePosition, lev, fee, buf);
+    const peak = Math.max(activePosition.peakNetRoe || netRoePct, netRoePct);
+    activePosition.peakNetRoe = peak;
+
+    if (netRoePct >= tgt) {
+      logLine(`[AUTO-TP] ${activePosition.symbol} Net ROE ${netRoePct.toFixed(2)}% >= Target ${tgt}%.`);
+      await closeActivePosition('AUTO-TP');
+    } else if (beTrig > 0 && peak >= beTrig && netRoePct <= beLock) {
+      logLine(`[BE-LOCK] ${activePosition.symbol} puncak ${peak.toFixed(2)}% terkunci di ${netRoePct.toFixed(2)}% (Lock ${beLock}%).`);
+      await closeActivePosition('BE-LOCK');
+    } else if (netRoePct <= sl) {
+      logLine(`[AUTO-SL] ${activePosition.symbol} Net ROE ${netRoePct.toFixed(2)}% <= SL ${sl}%.`);
+      await closeActivePosition('AUTO-SL');
+    }
+  }
+
+  function floorQty(qty, step) {
+    if (!step || step <= 0) return qty;
+    const dec = Math.max(0, Math.round(-Math.log10(step)));
+    const f = Math.pow(10, dec);
+    return Math.floor(qty * f) / f;
+  }
+
+  async function openPositionBySymbol(symbol, src) {
+    if (activePosition) return;
+    if (src === 'AUTO' && checkDailyLossLimit(true)) return;
+
+    const sig = rankedSignals.find(x => x.symbol === symbol);
+    if (!sig) return;
+
+    const lev = parseInt(document.getElementById('leverageInput').value, 10) || 5;
+    const margin = parseFloat(document.getElementById('marginUsdtInput').value) || 15;
+    const mode = document.getElementById('execModeInput').value;
+
+    if (mode === 'DEMO') {
+      if (margin > demoBalanceUsdt) {
+        logLine(`[DEMO STOP] Saldo Demo ${demoBalanceUsdt.toFixed(2)} USDT < Margin ${margin.toFixed(2)} USDT.`);
+        autoLoopEnabled = false;
+        document.getElementById('autoLoopBtn').textContent = 'DISABLE';
+        document.getElementById('autoLoopBtn').className = 'tgl off';
+        setBadge('autoBadge', 'Auto Loop: OFF', '');
+        persistState();
+        return;
+      }
+      demoBalanceUsdt -= margin;
+
+      const qty = Math.max(sig.stepSize || 0.001, floorQty((margin * lev) / (sig.markPrice || 1), sig.stepSize || 0.001));
+      activePosition = {
+        symbol: sig.symbol, timeframe: sig.timeframe, side: sig.side,
+        leverage: lev, marginUsdt: margin, qty,
+        entryPrice: sig.markPrice, markPrice: sig.markPrice,
+        spreadPct: sig.spreadPct || 0, peakNetRoe: 0, isDemo: true
+      };
+      chartSeries = [sig.markPrice];
+      persistState();
+      renderDemoUI();
+      updatePosCard();
+      logLine(`[DEMO-${src}] OPEN ${sig.side} ${sig.symbol} @ ${sig.markPrice} (TF ${sig.timeframe} • Skor ${sig.confluenceScore}) | Margin $${margin.toFixed(2)} (${lev}x)`);
+      return;
+    }
+
+    try {
+      const qty = Math.max(sig.stepSize || 0.001, floorQty((margin * lev) / (sig.markPrice || 1), sig.stepSize || 0.001));
+      await signedApi('/fapi/v1/leverage', 'POST', { symbol: sig.symbol, leverage: lev });
+      const orderSide = sig.side === 'LONG' ? 'BUY' : 'SELL';
+      const orderRes = await signedApi('/fapi/v1/order', 'POST', {
+        symbol: sig.symbol,
+        side: orderSide,
+        type: 'MARKET',
+        quantity: qty
+      });
+      const fillPrice = parseFloat(orderRes.avgPrice) > 0 ? parseFloat(orderRes.avgPrice) : sig.markPrice;
+      activePosition = {
+        symbol: sig.symbol, timeframe: sig.timeframe, side: sig.side,
+        leverage: lev, marginUsdt: margin, qty,
+        entryPrice: fillPrice, markPrice: fillPrice,
+        spreadPct: sig.spreadPct || 0, peakNetRoe: 0, isDemo: false
+      };
+      chartSeries = [fillPrice];
+      persistState();
+      updatePosCard();
+      logLine(`[LIVE-${src}] OPEN ${sig.side} ${sig.symbol} @ ${fillPrice} qty=${qty} (${lev}x) • OrderID: ${orderRes.orderId || '-'}`);
+    } catch (err) {
+      logLine(`[LIVE OPEN ERR] ${err.message}`);
+    }
+  }
+
+  function applyAutoCompound(netUsd) {
+    if (!compoundEnabled || netUsd <= 0) return;
+    const sharePct = Math.max(0, Math.min(100, parseFloat(document.getElementById('compoundShareInput').value) || 0)) / 100;
+    const maxMargin = Math.max(5, parseFloat(document.getElementById('maxMarginInput').value) || 45);
+    const currMargin = parseFloat(document.getElementById('marginUsdtInput').value) || 15;
+    const addMargin = Math.min(netUsd * sharePct, Math.max(0, maxMargin - currMargin));
+    if (addMargin > 0.001) {
+      const nextMargin = Number((currMargin + addMargin).toFixed(2));
+      document.getElementById('marginUsdtInput').value = nextMargin;
+      logLine(`[COMPOUND] Margin naik +$${addMargin.toFixed(3)} → $${nextMargin.toFixed(2)} USDT.`);
+    }
+  }
+
+  async function closeActivePosition(reason = 'MANUAL') {
+    if (!activePosition) {
+      logLine('Tidak ada posisi aktif.');
+      return;
+    }
+    const pos = activePosition;
+    const lev = parseInt(document.getElementById('leverageInput').value, 10) || pos.leverage;
+    const fee = parseFloat(document.getElementById('futuresFeeInput').value) || 0.00045;
+    const buf = parseFloat(document.getElementById('slippageBufferInput').value) || 0.02;
+    const { netRoePct, netUsd, estFeeAndSlipUsd } = evaluatePositionNet(pos, lev, fee, buf);
+
+    if (pos.isDemo) {
+      demoBalanceUsdt += Math.max(0, pos.marginUsdt + netUsd);
+      demoRealizedPnl += netUsd;
+      if (netUsd >= 0) wins += 1; else losses += 1;
+      lastCloseTimestamp = Date.now();
+      applyAutoCompound(netUsd);
+
+      tradeHistory.unshift({
+        time: new Date().toLocaleString('id-ID'),
+        mode: 'DEMO',
+        symbol: pos.symbol, timeframe: pos.timeframe, side: pos.side, reason,
+        marginUsdt: pos.marginUsdt, leverage: lev, netRoePct, netUsd
+      });
+      activePosition = null;
+      persistState();
+      renderDemoUI();
+      renderStatsUI();
+      renderHistoryTable();
+      updatePosCard();
+      checkDailyLossLimit(true);
+      logLine(`[DEMO-${reason}] CLOSE ${pos.side} ${pos.symbol} | Net ROE ${netRoePct >= 0 ? '+' : ''}${netRoePct.toFixed(2)}% | Net PnL ${netUsd >= 0 ? '+' : ''}$${netUsd.toFixed(4)} (Biaya ~$${estFeeAndSlipUsd.toFixed(3)}) | Demo: $${demoBalanceUsdt.toFixed(2)}`);
+      return;
+    }
+
+    try {
+      const closeSide = pos.side === 'LONG' ? 'SELL' : 'BUY';
+      const orderRes = await signedApi('/fapi/v1/order', 'POST', {
+        symbol: pos.symbol,
+        side: closeSide,
+        type: 'MARKET',
+        quantity: pos.qty,
+        reduceOnly: 'true'
+      });
+      demoRealizedPnl += netUsd;
+      if (netUsd >= 0) wins += 1; else losses += 1;
+      lastCloseTimestamp = Date.now();
+      applyAutoCompound(netUsd);
+
+      tradeHistory.unshift({
+        time: new Date().toLocaleString('id-ID'),
+        mode: 'LIVE',
+        symbol: pos.symbol, timeframe: pos.timeframe, side: pos.side, reason,
+        marginUsdt: pos.marginUsdt, leverage: lev, netRoePct, netUsd
+      });
+      activePosition = null;
+      persistState();
+      renderStatsUI();
+      renderHistoryTable();
+      updatePosCard();
+      checkDailyLossLimit(true);
+      logLine(`[LIVE-${reason}] CLOSE ${pos.side} ${pos.symbol} | Net ROE ${netRoePct.toFixed(2)}% | Est. Net PnL ${netUsd >= 0 ? '+' : ''}$${netUsd.toFixed(4)} • OrderID: ${orderRes.orderId || '-'}`);
+    } catch (err) {
+      logLine(`[LIVE CLOSE ERR] ${err.message}`);
+    }
+  }
+
+  async function manualCloseActivePosition() {
+    await closeActivePosition('MANUAL');
+  }
+
+  async function toggleScan(silentResume = false) {
+    const btn = document.getElementById('scanBtn');
+    if (isScanning && !silentResume) {
+      isScanning = false;
+      if (scanInterval) {
+        clearInterval(scanInterval);
+        scanInterval = null;
+      }
+      stopBookTickerWs();
+      releaseKeepAwake();
+      btn.textContent = 'Mulai Scan Futures';
+      btn.classList.remove('bad');
+      setBadge('scanBadge', 'Scanner: Stop', '');
+      persistState();
+      return;
+    }
+    isScanning = true;
+    btn.textContent = 'Stop Scan';
+    btn.classList.add('bad');
+    setBadge('scanBadge', 'Scanner: Menghubungkan...', 'warn');
+    requestKeepAwake();
+    startBookTickerWs();
+    await syncServerTime();
+    await scanFuturesMarket();
+    restartScanLoop();
+    persistState();
+  }
+</script>
 </body>
 </html>
